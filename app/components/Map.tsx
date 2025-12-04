@@ -1,36 +1,52 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import DeckGL from "@deck.gl/react";
-import { ScatterplotLayer } from "@deck.gl/layers";
-import Map from "react-map-gl/maplibre";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { GeoJsonLayer } from "@deck.gl/layers";
+import maplibregl from "maplibre-gl";
+import { Map } from "react-map-gl/maplibre";
 
 const INITIAL_VIEW_STATE = {
-  longitude: -122.41669,
-  latitude: 37.7853,
-  zoom: 12,
+  latitude: -8.4095,
+  longitude: 115.1889,
+  zoom: 8.5,
   pitch: 0,
   bearing: 0,
 };
 
-export default function MapView() {
-  const layer = new ScatterplotLayer({
-    id: "points",
-    data: [
-      { position: [-122.41669, 37.7853], size: 100 }
-    ],
-    getPosition: (d) => d.position,
-    getRadius: (d) => d.size,
-    getFillColor: [255, 0, 0],
-  });
+export default function MapComponent() {
+  const [geojsonData, setGeojsonData] = useState(null);
+
+  useEffect(() => {
+    fetch("/unified_map.geojson")
+      .then((res) => res.json())
+      .then((data) => setGeojsonData(data))
+      .catch((err) => console.error("Failed to load GeoJSON:", err));
+  }, []);
+
+  const layers = [
+    geojsonData &&
+      new GeoJsonLayer({
+        id: "geojson-layer",
+        data: geojsonData,
+        filled: true,
+        pointRadiusMinPixels: 4,
+        getPointRadius: 5,
+        getFillColor: [255, 140, 0, 180], 
+        getLineColor: [0, 0, 0, 200],
+        lineWidthMinPixels: 1,
+        pickable: true, 
+      }),
+  ];
 
   return (
     <DeckGL
       initialViewState={INITIAL_VIEW_STATE}
       controller={true}
-      layers={[layer]}
+      layers={layers}
     >
       <Map
+        mapLib={maplibregl}
         mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
       />
     </DeckGL>

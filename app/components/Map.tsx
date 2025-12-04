@@ -30,7 +30,7 @@ export default function MapComponent() {
   const [hoverInfo, setHoverInfo] = useState<any>(null);
 
   useEffect(() => {
-    fetch("/unified_map.geojson")
+    fetch("/unified_map_refined.geojson")
       .then((res) => res.json())
       .then((d) => setData(d));
   }, []);
@@ -42,7 +42,12 @@ export default function MapComponent() {
       new ScatterplotLayer<any>({
         id: "scatter-layer",
         data: data.features,
-        getPosition: (d: any) => d.geometry?.coordinates ?? [0, 0],
+        getPosition: (d: any) => {
+          const lat = d?.properties?.latitude_refined;
+          const lon = d?.properties?.longitude_refined;
+          if (lat != null && lon != null) return [lon, lat];
+          return d.geometry?.coordinates ?? [0, 0];
+        },
         getRadius: 300,
         radiusMinPixels: 5,
         radiusMaxPixels: 25,
@@ -85,7 +90,12 @@ export default function MapComponent() {
       new HeatmapLayer<any>({
         id: "heatmap",
         data: data.features,
-        getPosition: (d: any) => d.geometry?.coordinates ?? [0, 0],
+        getPosition: (d: any) => {
+          const lat = d?.properties?.latitude_refined;
+          const lon = d?.properties?.longitude_refined;
+          if (lat != null && lon != null) return [lon, lat];
+          return d.geometry?.coordinates ?? [0, 0];
+        },
         getWeight: () => 1,
         radiusPixels: 60,
         intensity: 1.5,
@@ -121,14 +131,17 @@ export default function MapComponent() {
           }}
         >
           <div>
-            <b>Type:</b> {hoverInfo.object.properties.disaster_type}
+            <b>Disaster Type:</b> {hoverInfo.object.properties.disaster_type}
           </div>
           <div>
-            <b>Detected:</b> {hoverInfo.object.properties.location_detected}
+            <b>Sentiment:</b> {hoverInfo.object.properties.sentiment_label}
           </div>
           <div>
             <b>Coords:</b>{" "}
-            {String(hoverInfo.object.geometry.coordinates)}
+            {hoverInfo.object.properties.latitude_refined}, {hoverInfo.object.properties.longitude_refined}
+          </div>
+          <div>
+            <b>Location:</b> {hoverInfo.object.properties.refined_location_query}
           </div>
         </div>
       )}

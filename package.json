@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@deck.gl/aggregation-layers": "^9.2.3",
     "@deck.gl/layers": "^9.2.3",
     "@deck.gl/mapbox": "^9.2.3",
     "@deck.gl/react": "^9.2.3",

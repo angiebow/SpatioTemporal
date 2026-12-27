@@ -1,3 +1,5 @@
+SpatioTemporal is a small Next.js web app that shows Indonesian disaster news on an interactive map. 
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
